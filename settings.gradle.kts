@@ -35,3 +35,5 @@ plugins {
 include(":composeApp")
 include(":kompass")
 include(":samples")
+include(":navigationBenchmark")
+include(":navigationBenchmarkMacrobenchmark")
