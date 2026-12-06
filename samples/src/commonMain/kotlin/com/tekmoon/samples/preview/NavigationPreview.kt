@@ -32,6 +32,10 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.tooling.preview.Preview
+import com.github.skydoves.navgraph.annotations.NavDestination
+import com.github.skydoves.navgraph.annotations.NavEdge
+import com.github.skydoves.navgraph.annotations.NavGraphRoot
+import com.github.skydoves.navgraph.annotations.NavPreview
 
 /* -------------------- Fake Destinations -------------------- */
 
@@ -201,6 +205,7 @@ private object PreviewCompositeNavigationGraph : KompassNavigationGraph {
     widthDp = 1000,
     heightDp = 600
 )
+@NavPreview(route = PreviewHome::class, primary = true)
 @Composable
 fun NavigationPreview_ListOnly() {
 //    val state = DsNavigationPreviewStates.listOnly()
@@ -225,6 +230,7 @@ fun NavigationPreview_ListOnly() {
     widthDp = 1000,
     heightDp = 600
 )
+@NavPreview(route = PreviewDetails::class)
 @Composable
 fun NavigationPreview_MultiPane() {
 //    val state = DsNavigationPreviewStates.listDetail()
@@ -243,6 +249,7 @@ fun NavigationPreview_MultiPane() {
     widthDp = 1000,
     heightDp = 600,
 )
+@NavPreview(route = PreviewDetails::class)
 @Composable
 fun NavigationPreview_CompositeLayout() {
     val navController = rememberKompassNavController(DsNavigationPreviewStates.listDetail())
@@ -254,6 +261,9 @@ fun NavigationPreview_CompositeLayout() {
 
 
 /* -------------------- PREVIEW SCREENS -------------------- */
+@NavDestination(route = PreviewHome::class)
+@NavGraphRoot(route = PreviewHome::class)
+@NavEdge(to = PreviewDetails::class, label = "Open detail")
 @Composable
 private fun TodoListScreen(){
     Box(
@@ -269,6 +279,7 @@ private fun TodoListScreen(){
     }
 }
 
+@NavDestination(route = PreviewDetails::class)
 @Composable
 private fun TodoDetailScreen(id: String) {
     Box(
