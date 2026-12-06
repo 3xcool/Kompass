@@ -17,6 +17,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
+import com.github.skydoves.navgraph.annotations.NavDestination
+import com.github.skydoves.navgraph.annotations.NavEdge
+import com.github.skydoves.navgraph.annotations.NavGraphRoot
+import com.github.skydoves.navgraph.annotations.NavPreview
 import com.tekmoon.kompass.*
 import com.tekmoon.kompass.util.BackPressedChannel
 import kompasskmp.samples.generated.resources.Res
@@ -24,6 +29,7 @@ import kompasskmp.samples.generated.resources.ic_arrow_back
 import kompasskmp.samples.generated.resources.ic_edit
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -224,6 +230,9 @@ fun ExpenseTrackerApp(
  * Screens
  * ------------------------------------------- */
 
+@NavDestination(route = ExpenseTrackerDest.ClientsList::class)
+@NavGraphRoot(route = ExpenseTrackerDest.ClientsList::class)
+@NavEdge(to = ExpenseTrackerDest.ClientDetail::class, label = "Open client")
 @Composable
 private fun ClientsListScreen(navController: KompassNavController) {
     Column(
@@ -325,6 +334,8 @@ private fun ClientCard(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@NavDestination(route = ExpenseTrackerDest.ClientDetail::class)
+@NavEdge(to = ExpenseTrackerDest.ExpenseDetail::class, label = "Open expense")
 @Composable
 private fun ClientDetailScreen(
     entry: KompassEntry,
@@ -502,6 +513,7 @@ private fun ExpenseListItem(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@NavDestination(route = ExpenseTrackerDest.ExpenseDetail::class)
 @Composable
 private fun ExpenseDetailScreen(
     entry: KompassEntry,
@@ -596,6 +608,74 @@ private fun ExpenseDetailScreen(
             }
         }
     }
+}
+
+/* -------------------------------------------
+ * Navigation Graph Previews
+ * ------------------------------------------- */
+
+@Preview(name = "Clients", widthDp = 420, heightDp = 840)
+@NavPreview(route = ExpenseTrackerDest.ClientsList::class, primary = true)
+@Composable
+private fun ExpenseTrackerClientsPreview() {
+    ExpenseTrackerApp(backPressedChannel = null)
+}
+
+@Preview(name = "Client detail", widthDp = 420, heightDp = 840)
+@NavPreview(route = ExpenseTrackerDest.ClientDetail::class)
+@Composable
+private fun ExpenseTrackerClientDetailPreview() {
+    val state = remember {
+        NavigationState(
+            backStack = persistentListOf(
+                ExpenseTrackerDest.ClientsList.toKompassEntry(),
+                ExpenseTrackerDest.ClientDetail.toKompassEntry(
+                    args = Json.encodeToString(
+                        ClientDetailArgs.serializer(),
+                        ClientDetailArgs(clientId = "1"),
+                    ),
+                    scopeId = newScope(),
+                ),
+            ),
+        )
+    }
+    val navController = rememberKompassNavController(initialState = state)
+    KompassNavigationHost(
+        navController = navController,
+        graphs = persistentListOf(ExpenseTrackerGraph),
+    )
+}
+
+@Preview(name = "Expense detail", widthDp = 420, heightDp = 840)
+@NavPreview(route = ExpenseTrackerDest.ExpenseDetail::class)
+@Composable
+private fun ExpenseTrackerExpenseDetailPreview() {
+    val state = remember {
+        NavigationState(
+            backStack = persistentListOf(
+                ExpenseTrackerDest.ClientsList.toKompassEntry(),
+                ExpenseTrackerDest.ClientDetail.toKompassEntry(
+                    args = Json.encodeToString(
+                        ClientDetailArgs.serializer(),
+                        ClientDetailArgs(clientId = "1"),
+                    ),
+                    scopeId = newScope(),
+                ),
+                ExpenseTrackerDest.ExpenseDetail.toKompassEntry(
+                    args = Json.encodeToString(
+                        ExpenseDetailArgs.serializer(),
+                        ExpenseDetailArgs(expenseId = "e1", clientId = "1"),
+                    ),
+                    scopeId = newScope(),
+                ),
+            ),
+        )
+    }
+    val navController = rememberKompassNavController(initialState = state)
+    KompassNavigationHost(
+        navController = navController,
+        graphs = persistentListOf(ExpenseTrackerGraph),
+    )
 }
 
 @Composable
